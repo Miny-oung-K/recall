@@ -132,9 +132,29 @@ const bank={
   ]
 };
 const key=card=>JSON.stringify([card.q,card.a]);
-function options(card,shuffle){const wrong=bank[key(card)];return wrong&&wrong.length===3?shuffle([card.a,...wrong]):null}
+function options(card,shuffle){const item=generated[key(card)];const wrong=validGenerated(card,item)?item.alternatives.map(a=>a.text):bank[key(card)];return wrong&&wrong.length===3?shuffle([card.a,...wrong]):null}
 function priority(record){if(!record)return 1;if(!record.correct&&record.confidence==='confident')return 5;if(!record.correct)return 4;if(record.confidence==='guessing')return 3;if(record.confidence==='somewhat')return 2;return 0}
 function summarize(results){return {correct:results.filter(r=>r.correct).length,confidentWrong:results.filter(r=>!r.correct&&r.confidence==='confident').length,uncertainRight:results.filter(r=>r.correct&&r.confidence!=='confident').length}}
-return {key,options,priority,summarize};
+let generated={};try{const saved=JSON.parse(localStorage.getItem('recall-ai-choices-v1'));if(saved&&typeof saved==='object'&&!Array.isArray(saved))generated=saved}catch{}
+function validGenerated(card,item){return item&&item.q===card.q&&item.a===card.a&&Array.isArray(item.alternatives)&&item.alternatives.length===3&&item.alternatives.every(a=>a&&typeof a.text==='string'&&typeof a.reason==='string'&&a.text.trim()&&a.reason.trim())&&new Set([card.a,...item.alternatives.map(a=>a.text)].map(s=>s.trim().replace(/\s+/g,' ').toLowerCase())).size===4}
+function remember(items){for(const item of items){if(validGenerated(item,item))generated[key(item)]=item}const keys=Object.keys(generated);for(const k of keys.slice(0,Math.max(0,keys.length-200)))delete generated[k];try{localStorage.setItem('recall-ai-choices-v1',JSON.stringify(generated))}catch{}}
+function explanation(card,answer){const item=generated[key(card)];return validGenerated(card,item)?item.alternatives.find(a=>a.text===answer)?.reason||'':''}
+function source(card){return validGenerated(card,generated[key(card)])?'AI-generated':bank[key(card)]?'Reviewed choices':'Written answer'}
+function hasGenerated(card){return validGenerated(card,generated[key(card)])}
+async function generate(cards,onProgress=()=>{}){
+ const pending=cards.filter(c=>!hasGenerated(c));let skipped=0;
+ for(let start=0;start<pending.length;start+=5){
+  onProgress(`Generating alternatives for ${Math.min(start+5,pending.length)} of ${pending.length} cards…`);
+  const response=await fetch('/api/distractors',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cards:pending.slice(start,start+5).map(c=>({q:c.q,a:c.a}))}),signal:AbortSignal.timeout(55000)});
+  let data;try{data=await response.json()}catch{throw new Error('AI generation requires the Recall Node server. Written practice is still available.')}
+  if(!response.ok)throw new Error(data.error||'AI generation is unavailable.');
+  if(!Array.isArray(data.cards))throw new Error('The AI response could not be validated.');
+  const batch=pending.slice(start,start+5);if(data.cards.length!==batch.length||!data.cards.every((item,i)=>item?.q===batch[i].q&&item?.a===batch[i].a))throw new Error('AI returned mismatched cards. No choices were used.');
+  skipped+=data.cards.filter(item=>!validGenerated(item,item)).length;remember(data.cards);
+ }
+ return skipped;
+}
+
+return {key,options,priority,summarize,source,explanation,hasGenerated,generate};
 
 })();

@@ -1,38 +1,71 @@
 # Recall
 
-A browser-based study app with flashcards, Learn, and Test modes.
+A login-free study app with flashcards, Learn, challenging tests, confidence tracking, and smart question/answer import.
 
 ## Features
 
-- Create and switch between multiple study sets.
-- Add cards manually or paste questions and answers.
-- Import bulleted outlines, automatically removing section headings and Answer: labels.
-- Preview detected pairs before importing.
-- Practice with flashcards and Learn, or take written and multiple-choice tests.
-- Use reviewed same-topic distractors for the included Biology and Lecture 11 cards.
-- Record Guessing, Somewhat sure, or Confident for each test answer.
-- Review confident mistakes first and practice uncertain answers again.
+- Create and switch between study sets; add cards manually or paste an outline.
+- Automatically remove section headings, bullets, and `Answer:` labels when importing.
+- Delete sets with confirmation; restore them from **Recently deleted**.
+- Optional live AI-generated incorrect alternatives that match the correct answer’s topic, format, and approximate length. Code answers get code alternatives.
+- Explanations for AI-generated wrong choices in the answer review.
+- Confidence ratings: **Guessing**, **Somewhat sure**, or **Confident**.
+- Focused review prioritizes confidently wrong answers, other mistakes, then correct but uncertain answers.
+- Reviewed alternatives for included Biology and Lecture 11 cards work without an API key. Custom cards fall back to written answers when alternatives are unavailable.
 
 ## Run locally
 
-No dependencies or build step are required. From the repository directory:
+Requires Node.js 22 or newer. There are no npm dependencies and no build step.
 
 ```sh
-python3 -m http.server 5173 --directory dist
+npm start
 ```
 
-Open http://localhost:5173 in your browser.
+Open <http://localhost:5173>. You can study, import cards, delete/restore sets, and track confidence immediately; no account is required.
 
-## Deploy
+### Enable live AI
 
-Serve the contents of `dist/` on a static web host.
+Configure `OPENAI_API_KEY` in the **server environment** or an ignored `.env.local` file. `.env.example` documents the supported variables; it contains no real key. Restart the server after configuring the environment.
 
-## Storage
+In a set, open **Test**, choose **Challenging choices**, enable **Generate AI alternatives for this test**, then start. AI generation is opt-in because it sends the selected questions and answers to OpenAI and uses the host owner’s API account. Visitors and grading staff do not need OpenAI or ChatGPT accounts.
 
-Study sets are saved in browser localStorage. They do not sync across browsers or devices. Browser-created sets are not included in this repository. The app includes the Biology sample and Lecture 11 as bundled starter content.
+The server calls the OpenAI Responses API with structured JSON output and `store: false`. It requests three plausible, unambiguously incorrect alternatives with explanations, preserves the saved answer, and validates the response. If a request fails or the model cannot produce good alternatives, the test uses reviewed choices or written answers instead. AI can make mistakes; the UI identifies generated choices and explanations.
 
-## Challenging tests and confidence
+The default model is `gpt-6-luna`; change `OPENAI_MODEL` only to a model your API account supports. API usage is billed to the configured API account. This repository contains no API key, and browser code never receives it.
 
-Test mode includes three reviewed incorrect alternatives for each bundled Biology and Lecture 11 card. It does not generate new answers using a live AI API. Custom or edited cards without reviewed alternatives use written answers instead of unrelated filler options.
+## Deployment
 
-Confidence history is stored locally per set and question/answer pair. Focused review prioritizes confidently wrong answers, other wrong answers, then correct but uncertain answers. Confidence does not change the accuracy score.
+Deploy this repository as a **Node web service** to enable AI:
+
+- Runtime: Node.js 22+
+- Start command: `npm start`
+- Configure `OPENAI_API_KEY` using the host’s secret/environment settings.
+- The server honors the host’s `PORT` variable and serves both the website and `/api/distractors` on the same origin.
+- No application login or password is required.
+
+GitHub Pages or another static host can serve `dist/`, but cannot run the AI endpoint. Static hosting keeps the non-AI features, cached AI choices, and reviewed alternatives. Updating GitHub alone does not deploy a new Node service; the existing ChatGPT Sites deployment is static.
+
+### Request limits and caching
+
+Defaults: 20 upstream generation attempts per UTC day per server, 6 per minute globally, at most 2 concurrent generations, and 5 cards per request. Large tests use batches of up to 5 cards. Failed upstream attempts also count toward the daily quota. Requests time out, input sizes are bounded, and duplicate/mismatched output is rejected.
+
+The quota counter is written to `AI_USAGE_FILE` (default `.recall-data/usage.json`). Mount persistent storage there to preserve it across service restarts/redeployments. Use one server instance with that disk; a multi-instance deployment needs a shared quota store. These are request-count limits, not a guaranteed dollar spending cap; additionally configure API account spending controls as appropriate.
+
+Generated alternatives are cached in server memory and in the current browser. Reusing browser-cached alternatives makes no new generation request. An edited question or answer gets a new cache key. The public endpoint has global caps rather than user accounts; it is suitable for a bounded class demo, not unrestricted large-scale traffic.
+
+## Data and privacy
+
+Sets, deleted sets, generated choices, and confidence history stay in localStorage on the current browser. They do not sync across devices. Deleted sets remain recoverable until restored or browser data is cleared. Confidence history is retained when a set is deleted and restored.
+
+Only cards explicitly selected for AI generation are sent to the server/OpenAI. Server memory temporarily caches generated card text (up to 500 entries); the durable quota file contains only a date and count. No prompts, API keys, or responses are logged by the application.
+
+The repository bundles Biology examples and Lecture 11. Browser-created sets are not committed to GitHub.
+
+## Verify
+
+```sh
+npm run check
+npm test
+```
+
+Tests cover output validation, mismatched and duplicate alternatives, secret-file protection, no-key fallback, persistent quotas, caching, confidence priorities, and empty/deleted library migration. Network API calls are mocked in automated tests; they incur no API charges.
