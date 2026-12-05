@@ -5,6 +5,7 @@ A login-free study app with flashcards, Learn, challenging tests, confidence tra
 ## Features
 
 - Create and switch between study sets; add cards manually or paste an outline.
+- Practice **Spot the bug** with 12 built-in Python exercises: mark the faulty line, choose a repair, reveal hints, and inspect the corrected code. No AI or API key is needed.
 - Automatically remove section headings, bullets, and `Answer:` labels when importing.
 - Delete sets with confirmation; restore them from **Recently deleted**.
 - Select individual cards and choose **Study selected** to restrict Flashcards, Learn, and Test; **Study all cards** restores the full set. Selections are remembered per set on the current browser.
@@ -70,3 +71,7 @@ npm test
 ```
 
 Tests cover output validation, mismatched and duplicate alternatives, secret-file protection, no-key fallback, persistent quotas, caching, confidence priorities, and empty/deleted library migration. Network API calls are mocked in automated tests; they incur no API charges.
+
+## Spot the bug
+
+Open **Spot the bug** from the sidebar or a study set’s mode tabs. Choose a Python topic and start. Each exercise requires both the faulty line and the repair; results track correctness separately from hint usage. Missed exercises can be retried. Progress is saved on the current browser, even without a key or server endpoint. This mode uses a fixed exercise bank rather than selected flashcards, and does not execute pasted or user-written code.
