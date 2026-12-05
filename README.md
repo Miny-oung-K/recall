@@ -5,6 +5,8 @@ A login-free study app with flashcards, Learn, challenging tests, confidence tra
 ## Features
 
 - Create and switch between study sets; add cards manually or paste an outline.
+- Import PowerPoint (.pptx) or text-based PDF slide decks and review editable definition/cloze cards before saving.
+- Search question and answer keywords across active sets; click a highlighted match to open the exact flashcard.
 - Practice **Spot the bug** with 12 built-in Python exercises: mark the faulty line, choose a repair, reveal hints, and inspect the corrected code. No AI or API key is needed.
 - Automatically remove section headings, bullets, and `Answer:` labels when importing.
 - Delete sets with confirmation; restore them from **Recently deleted**.
@@ -75,3 +77,15 @@ Tests cover output validation, mismatched and duplicate alternatives, secret-fil
 ## Spot the bug
 
 Open **Spot the bug** from the sidebar or a study set’s mode tabs. Choose a Python topic and start. Each exercise requires both the faulty line and the repair; results track correctness separately from hint usage. Missed exercises can be retried. Progress is saved on the current browser, even without a key or server endpoint. This mode uses a fixed exercise bank rather than selected flashcards, and does not execute pasted or user-written code.
+
+## Slide-deck import
+
+Choose **Import slide deck** in the sidebar. Supported formats: `.pptx` and text-based `.pdf`, up to 20 MB and 150 slides/pages, with a maximum of 200 draft cards per import. Older `.ppt` files and Google Slides should be exported first. Files are processed locally in the browser, not uploaded to the API or server.
+
+Definition-style lines become question/answer cards; other substantial fact lines become fill-in-the-blank cards with answers copied directly from the source. Section/reference slides and very short lines are skipped. Each draft retains its slide number, title, and source text. Review/edit/delete drafts before saving. This deterministic importer does not use AI and does not infer facts from charts, diagrams, screenshots or scanned/image-only pages. Complex PDFs may require manual corrections to text order.
+
+PDF.js 5.4.624 and fflate 0.8.2 are vendored under `dist/vendor/` for same-origin static hosting. Their licenses are included.
+
+## Global search
+
+Use the header search field to find words in questions and answers across active (not deleted) sets. Multiple words must all appear somewhere in the same card. Results highlight matching text and identify the set/card number; clicking one opens that card and switches its set to the full study scope so an earlier subset cannot hide it. Search is local to the current browser and requires no AI or account.
