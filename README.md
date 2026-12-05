@@ -7,6 +7,7 @@ A login-free study app with flashcards, Learn, challenging tests, confidence tra
 - Create and switch between study sets; add cards manually or paste an outline.
 - Automatically remove section headings, bullets, and `Answer:` labels when importing.
 - Delete sets with confirmation; restore them from **Recently deleted**.
+- Select individual cards and choose **Study selected** to restrict Flashcards, Learn, and Test; **Study all cards** restores the full set. Selections are remembered per set on the current browser.
 - Optional live AI-generated incorrect alternatives that match the correct answer’s topic, format, and approximate length. Code answers get code alternatives.
 - Explanations for AI-generated wrong choices in the answer review.
 - Confidence ratings: **Guessing**, **Somewhat sure**, or **Confident**.
