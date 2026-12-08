@@ -10,11 +10,10 @@ A login-free study app with flashcards, Learn, challenging tests, confidence tra
 - Automatically remove section headings, bullets, and `Answer:` labels when importing.
 - Delete sets with confirmation; restore them from **Recently deleted**.
 - Select individual cards and choose **Study selected** to restrict Flashcards, Learn, and Test; **Study all cards** restores the full set. Selections are remembered per set on the current browser.
-- Optional live AI-generated incorrect alternatives that match the correct answer’s topic, format, and approximate length. Code answers get code alternatives.
-- Explanations for AI-generated wrong choices in the answer review.
+- Multiple-choice tests reuse existing answers with the closest word counts; no AI is needed.
 - Confidence ratings: **Guessing**, **Somewhat sure**, or **Confident**.
 - Focused review prioritizes confidently wrong answers, other mistakes, then correct but uncertain answers.
-- Reviewed alternatives for included Biology and Lecture 11 cards work without an API key. Custom cards fall back to written answers when alternatives are unavailable.
+- If a question lacks three distinct, similar-length alternatives in the current study scope, it becomes a written-answer question.
 
 ## Run locally
 
@@ -26,19 +25,17 @@ npm start
 
 Open <http://localhost:5173>. You can study, import cards, delete/restore sets, and track confidence immediately; no account is required.
 
-### Enable live AI
+## Similar-length test choices
 
-Configure `OPENAI_API_KEY` in the **server environment** or an ignored `.env.local` file. `.env.example` documents the supported variables; it contains no real key. Restart the server after configuring the environment.
+Choose **Test → Similar-length choices**. The app counts whitespace-separated words and chooses the three closest distinct existing answers from the current study scope (all cards or your applied selection). Candidates must be within 25% of the correct answer’s word count, with a minimum allowance of one word. Ties and final answer order are shuffled.
 
-In a set, open **Test**, choose **Challenging choices**, enable **Generate AI alternatives for this test**, then start. AI generation is opt-in because it sends the selected questions and answers to OpenAI and uses the host owner’s API account. Visitors and grading staff do not need OpenAI or ChatGPT accounts.
+Answers are never generated, padded, shortened, or rewritten. Duplicate answers and superficial case/spacing/terminal-punctuation variants are excluded. When fewer than three suitable alternatives exist, the question becomes written recall. This reduces length clues but cannot guarantee that all options have the same length, topic, or format, or detect semantically equivalent answers. Review card content when creating sets.
 
-The server calls the OpenAI Responses API with structured JSON output and `store: false`. It requests three plausible, unambiguously incorrect alternatives with explanations, preserves the saved answer, and validates the response. If a request fails or the model cannot produce good alternatives, the test uses reviewed choices or written answers instead. AI can make mistakes; the UI identifies generated choices and explanations.
-
-The default model is `gpt-6-luna`; change `OPENAI_MODEL` only to a model your API account supports. API usage is billed to the configured API account. This repository contains no API key, and browser code never receives it.
+Normal Test mode performs no AI requests and requires no API key. The repository retains the optional server-side AI endpoint for future integrations; it is not connected to the current Test UI.
 
 ## Deployment
 
-Deploy this repository as a **Node web service** to enable AI:
+You can deploy `dist/` to a static web host for every current UI feature. To run the included optional API server, use a **Node web service**:
 
 - Runtime: Node.js 22+
 - Start command: `npm start`
@@ -46,7 +43,7 @@ Deploy this repository as a **Node web service** to enable AI:
 - The server honors the host’s `PORT` variable and serves both the website and `/api/distractors` on the same origin.
 - No application login or password is required.
 
-GitHub Pages or another static host can serve `dist/`, but cannot run the AI endpoint. Static hosting keeps the non-AI features, cached AI choices, and reviewed alternatives. Updating GitHub alone does not deploy a new Node service; the existing ChatGPT Sites deployment is static.
+GitHub Pages or another static host can serve `dist/`, but cannot run the AI endpoint. Static hosting supports the current test mode, confidence tracking, search, slide import, and card selection without an API. Updating GitHub alone does not deploy a new Node service; the existing ChatGPT Sites deployment is static.
 
 ### Request limits and caching
 
