@@ -7,8 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env.local server.mjs",
+    "start": "node server.mjs",
     "test": "node --test test/*.test.mjs",
-    "check": "node --check server.mjs && node --check lib/distractors.mjs && node --check dist/app.js && node --check dist/testing.js && node --check dist/selection.js && node --check dist/search.js && node --check dist/deck-import.js"
+    "check": "node --check server.mjs && node --check dist/app.js && node --check dist/testing.js && node --check dist/selection.js && node --check dist/search.js && node --check dist/deck-import.js"
   }
 }
