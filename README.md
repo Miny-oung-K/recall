@@ -1,5 +1,7 @@
 # Recall
 
+[Project guide and screenshots](https://miny-oung-k.github.io/recall/) · [Open the app](https://recall-study-cards-mk.mik061.chatgpt.site) · [Source repository](https://github.com/Miny-oung-K/recall)
+
 A login-free study app with flashcards, Learn, challenging tests, confidence tracking, and smart question/answer import.
 
 ## Features
