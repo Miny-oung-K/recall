@@ -11,6 +11,7 @@ A login-free study app with flashcards, Learn, challenging tests, confidence tra
 - Delete sets with confirmation; restore them from **Recently deleted**.
 - Select individual cards and choose **Study selected** to restrict Flashcards, Learn, and Test; **Study all cards** restores the full set. Selections are remembered per set on the current browser.
 - Multiple-choice tests reuse existing answers with the closest word counts.
+- Reverse Learn practice: choose **Answer to question** to swap prompts and choices; switching direction restarts the session and respects the selected cards.
 - Confidence ratings: **Guessing**, **Somewhat sure**, or **Confident**.
 - Focused review prioritizes confidently wrong answers, other mistakes, then correct but uncertain answers.
 - If a question lacks three distinct, similar-length alternatives in the current study scope, it becomes a written-answer question.
